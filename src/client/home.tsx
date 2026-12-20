@@ -1,6 +1,7 @@
 import {
   createCallAction,
   usePush,
+  usePermission,
   useStoreSelector,
 } from "@sharkord/plugin-sdk/client";
 import { memo, useCallback, useState, type CSSProperties } from "react";
@@ -36,6 +37,7 @@ const inputStyle: CSSProperties = {
 };
 
 const Home = memo(() => {
+  const canRoll = usePermission("roll");
   const [sides, setSides] = useState(20);
   const [last, setLast] = useState<TRoll>();
 
@@ -63,7 +65,7 @@ const Home = memo(() => {
           onChange={(event) => setSides(Number(event.target.value))}
         />
 
-        <button style={buttonStyle} onClick={onRoll}>
+        <button style={buttonStyle} onClick={onRoll} disabled={!canRoll}>
           Roll
         </button>
       </div>

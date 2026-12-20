@@ -60,12 +60,16 @@ const onLoad = async (ctx: PluginContext<TPlugin>) => {
     ctx.logger.debug(`${username} joined`);
   });
 
-  // typed in chat as `/roll 20`. The name and the shape of `execute` come from
+  // one grant controls both the chat command and the button
+  ctx.permissions.register([
+    { key: "roll", name: "Roll dice", defaultAccess: "everyone" },
+  ]);
+
   ctx.commands.register({
+    requiresPermission: "roll",
     name: "roll",
     description: "Rolls a die.",
     args: [{ name: "sides", type: "number", required: true }],
-    // requires: Permission.JOIN_VOICE_CHANNELS, // uncomment to require a specific permission to use this command
     executes: async (invoker, args) => {
       const { value, sides } = await roll(invoker.userId, args.sides);
 
@@ -76,8 +80,8 @@ const onLoad = async (ctx: PluginContext<TPlugin>) => {
   // the same thing for your own UI: called from the client, runs here, so it
   // can reach secrets, the filesystem, and the rest of `ctx`.
   ctx.actions.register({
+    requiresPermission: "roll",
     name: "roll",
-    // requires: Permission.JOIN_VOICE_CHANNELS, // uncomment to require a permission to use this action
     executes: (invoker, payload) => roll(invoker.userId, payload.sides),
   });
 };
